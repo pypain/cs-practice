@@ -52,3 +52,43 @@ def by_continent(latest, year):
     ax.set_ylim(0, 95)
     ax.bar_label(bars, fmt="%.2f", padding=5)
     save(fig, "02_continents.png")
+
+
+def histogram(latest, year):
+    fig, ax = plot(f"Распределение продолжительности жизни в {year} году",
+                   "Ожидаемая продолжительность жизни, лет", "Число стран")
+    ax.hist([r["lifeExp"] for r in latest], bins=range(35, 91, 5),
+            color=BLUE, edgecolor="white", linewidth=2)
+    ax.set_xticks(range(35, 91, 5))
+    save(fig, "03_distribution.png")
+
+
+def scatter(rows, year):
+    fig, ax = plot(f"ВВП на человека и продолжительность жизни в {year} году",
+                   "ВВП на человека, долл. (логарифмическая шкала)",
+                   "Ожидаемая продолжительность жизни, лет")
+    colors = [TEAL, BLUE, "#d36a22", "#80499b", "#af334a"]
+    for continent, color in zip(LABELS, colors):
+        group = [r for r in rows if r["continent"] == continent]
+        ax.scatter([r["gdpPercap"] for r in group], [r["lifeExp"] for r in group],
+                   label=LABELS[continent], color=color, alpha=0.8, s=39)
+    ax.set_xscale("log")
+    ax.set_xticks([300, 1000, 3000, 10000, 30000, 60000])
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:.0f}"))
+    ax.legend(frameon=False, loc="lower right")
+    save(fig, "04_gdp.png")
+
+
+def main():
+    rows = load_data()
+    year = max(row["year"] for row in rows)
+    latest = in_year(rows, year)
+    FOLDER.mkdir(exist_ok=True)
+    timeline(rows)
+    by_continent(latest, year)
+    histogram(latest, year)
+    scatter(latest, year)
+
+
+if __name__ == "__main__":
+    main()
