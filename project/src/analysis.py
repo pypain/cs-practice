@@ -1,3 +1,4 @@
+import numpy as np
 from load_data import ROOT, load_data
 
 
@@ -43,3 +44,20 @@ def summarize(rows):
     lines.append(f"Средний расчётный ВВП страны в {last_year} г.: {mean(gdp):.2f} млрд долл.")
     return lines
 
+
+
+def numpy_results(rows):
+    values = np.array([row["lifeExp"] for row in rows])
+    above_average = values[values > values.mean()]
+    table = np.array([[r["gdpPercap"], r["lifeExp"]] for r in rows])
+    lines = [
+        "",
+        "NumPy. Все наблюдения за весь период",
+        f"Форма массива: {values.shape}",
+        f"Среднее: {values.mean():.2f} года, максимум: {values.max():.2f} года",
+        f"Наблюдений выше среднего: {len(above_average)}",
+        f"Таблица [ВВП на человека, продолжительность жизни]: {table.shape}",
+        "Первые три строки:",
+        str(table[:3, :2].round(2)),
+    ]
+    return lines
