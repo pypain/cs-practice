@@ -60,4 +60,27 @@ def numpy_results(rows):
         "Первые три строки:",
         str(table[:3, :2].round(2)),
     ]
+    lines.append("Корреляция логарифма ВВП на человека и продолжительности жизни:")
+    for year in sorted(set(r["year"] for r in rows)):
+        countries = in_year(rows, year)
+        income = np.array([r["gdpPercap"] for r in countries])
+        life = np.array([r["lifeExp"] for r in countries])
+        # По логарифмической шкале одинаковый шаг означает одинаковый рост в разах.
+        correlation = np.corrcoef(np.log10(income), life)[0, 1]
+        lines.append(f"{year}: {correlation:.3f}")
     return lines
+
+
+def main():
+    rows = load_data()
+    lines = summarize(rows) + numpy_results(rows)
+    text = "\n".join(lines)
+    print(text)
+    folder = ROOT / "results"
+    folder.mkdir(exist_ok=True)
+    (folder / "answers.txt").write_text(text + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
+
