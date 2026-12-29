@@ -35,4 +35,11 @@ def summarize(rows):
         size = sum(r["continent"] == name for r in latest)
         lines.append(f"{name}: {continents[name]:.2f} (стран: {size})")
     lines.append(f"Лидер: {leader}, {continents[leader]:.2f} года")
+
+    gap = continents["Europe"] - continents["Africa"]
+    lines.append(f"Европа минус Африка: {gap:.2f} года")
+    # Население умножаем на ВВП на человека, затем переводим в миллиарды.
+    gdp = [row["pop"] * row["gdpPercap"] / 1e9 for row in latest]
+    lines.append(f"Средний расчётный ВВП страны в {last_year} г.: {mean(gdp):.2f} млрд долл.")
     return lines
+
